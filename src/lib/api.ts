@@ -2,8 +2,13 @@ import axios from 'axios';
 import { getAuthToken } from './auth';
 import { Tool, Loan, User, DashboardStats, ActivityItem } from '../types';
 
+const envApiUrl = import.meta.env.VITE_API_URL || import.meta.env.NEXT_PUBLIC_API_URL || '';
+const API_BASE = envApiUrl
+  ? (envApiUrl.endsWith('/api') ? envApiUrl : `${envApiUrl.replace(/\/$/, '')}/api`)
+  : '/api';
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE,
   headers: {
     'Content-Type': 'application/json',
   },
