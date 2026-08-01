@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STAFF
+  ADMIN
+}
+
+enum Condition {
+  NEW
+  GOOD
+  FAIR
+  NEEDS_REPAIR
+}
+
+enum ToolStatus {
+  AVAILABLE
+  CHECKED_OUT
+  MAINTENANCE
+}
+
+enum LoanStatus {
+  ACTIVE
+  RETURNED
+  OVERDUE
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(STAFF)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  loans     Loan[]   @relation("CheckedOutBy")
+}
+
+model Tool {
+  id                String     @id @default(uuid())
+  name              String
+  category          String
+  condition         Condition  @default(GOOD)
+  status            ToolStatus @default(AVAILABLE)
+  quantityTotal     Int        @default(1)
+  quantityAvailable Int        @default(1)
+  sku               String?    @unique
+  description       String?
+  imageUrl          String?
+  serialNumber      String?
+  notes             String?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  loans             Loan[]
+}
+
+model Loan {
+  id              String     @id @default(uuid())
+  toolId          String
+  tool            Tool       @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  borrowerName    String
+  borrowerContact String?
+  checkedOutById  String
+  checkedOutBy    User       @relation("CheckedOutBy", fields: [checkedOutById], references: [id])
+  checkoutDate    DateTime   @default(now())
+  dueDate         DateTime
+  returnDate      DateTime?
+  status          LoanStatus @default(ACTIVE)
+  notes           String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+}
